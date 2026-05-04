@@ -1,34 +1,62 @@
-const btnEl = document.querySelector(".btn");
+const btnEl = document.querySelector(".btn-generate");
 const inpEl = document.getElementById("input");
-const copypass1 = document.querySelector(".fa-copy");
-const alertEl = document.querySelector(".alert-container");
+const copyBtn = document.querySelector(".copy-btn");
+const alertEl = document.getElementById("alert");
+const slider = document.getElementById("length-slider");
+const lengthVal = document.getElementById("length-val");
+const strengthBar = document.getElementById("strength-bar");
+
+// Update length text on slider move
+slider.addEventListener("input", (e) => {
+    lengthVal.innerText = e.target.value;
+});
 
 btnEl.addEventListener("click", () => {
     createPassword();
-})
-copypass1.addEventListener("click", () => {
-    copypassword();
+});
+
+copyBtn.addEventListener("click", () => {
     if (inpEl.value) {
-        alertEl.classList.remove("active");
-        setTimeout(() => {
-            alertEl.classList.add("active");
-        }, 2000);
+        copyPassword();
+        showNotification();
     }
 });
+
 function createPassword() {
     const chars = "0123456789abcdefghijklmnopqrstuvwxyz!@#$%^&*()_+?:{}[]ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const passLength = 14;
-    let txt = "";
-    for (let index = 0; index < passLength; index++) {
-        const random = Math.floor(Math.random() * chars.length);
-        txt += chars[random];
+    const passLength = slider.value;
+    let password = "";
 
+    for (let i = 0; i < passLength; i++) {
+        const random = Math.floor(Math.random() * chars.length);
+        password += chars[random];
     }
-    inpEl.value = txt;
-    alertEl.innerText = txt + " copied! ";
+
+    inpEl.value = password;
+    updateStrength(passLength);
 }
-function copypassword() {
+
+function updateStrength(len) {
+    let width = (len / 32) * 100;
+    strengthBar.style.width = width + "%";
+
+    if (len < 12) {
+        strengthBar.style.background = "#ff4d4d"; // Weak
+    } else if (len < 20) {
+        strengthBar.style.background = "#ffd900"; // Medium
+    } else {
+        strengthBar.style.background = "#00ff88"; // Strong
+    }
+}
+
+function copyPassword() {
     inpEl.select();
-    inpEl.setSelectionRange(0, 9999);
     navigator.clipboard.writeText(inpEl.value);
+}
+
+function showNotification() {
+    alertEl.classList.add("active");
+    setTimeout(() => {
+        alertEl.classList.remove("active");
+    }, 2500);
 }
